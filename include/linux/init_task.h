@@ -146,8 +146,8 @@ extern struct cred init_cred;
 	.events = { .list = LIST_HEAD_INIT(integrity.events.list),},   \
 }
 
-# define INIT_INTEGRITY(tsk)						\
-	.integrity = &init_integrity,
+#define INIT_INTEGRITY(tsk)
+
 #else
 # define INIT_INTEGRITY(tsk)
 # define INIT_TASK_INTEGRITY(integrity)
