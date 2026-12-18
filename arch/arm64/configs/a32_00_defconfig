@@ -739,3 +739,6 @@ CONFIG_NLS=y
 # CONFIG_FIVE is not set
 
 # CONFIG_SECURITY_DSMS is not set
+
+# CONFIG_NETFILTER_XT_MARK is not set
+
