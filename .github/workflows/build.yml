@@ -1,0 +1,42 @@
+name: Build A32 4.14 Kernel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Descarregar código do kernel
+        uses: actions/checkout@v4
+        with:
+          depth: 1
+
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev cpio zip python3 git curl
+
+      - name: Descarregar Toolchain (Clang + GCC)
+        run: |
+          git clone --depth=1 https://github.com/kdrag0n/proton-clang.git clang
+
+      - name: Compilar o Kernel
+        env:
+          ARCH: arm64
+          SUBARCH: arm64
+          HEADER_ARCH: arm64
+        run: |
+          export PATH="$PWD/clang/bin:$PATH"
+          make O=out a32_00_defconfig
+          make -j$(nproc --all) O=out \
+            CC=clang \
+            CROSS_COMPILE=aarch64-linux-gnu- \
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
+            Image.gz-dtb
+
+      - name: Guardar o ficheiro Image.gz-dtb
+        uses: actions/upload-artifact@v4
+        with:
+          name: a32-kernel-output
+          path: out/arch/arm64/boot/Image.gz-dtb
