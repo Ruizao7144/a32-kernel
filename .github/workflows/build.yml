@@ -25,7 +25,14 @@ jobs:
 
       - name: Corrigir ficheiros netfilter maiúsculas/minúsculas (macOS)
         run: |
-          for f in include/uapi/linux/netfilter/xt_*.h; do
+          for f in \
+            include/uapi/linux/netfilter/*.h \
+            include/uapi/linux/netfilter_ipv4/*.h \
+            include/uapi/linux/netfilter_ipv6/*.h \
+            net/netfilter/*.c \
+            net/ipv4/netfilter/*.c \
+            net/ipv6/netfilter/*.c; do
+            [ -f "$f" ] || continue
             lower=$(echo "$f" | tr '[:upper:]' '[:lower:]')
             [ ! -f "$lower" ] && cp "$f" "$lower" || true
           done
@@ -36,7 +43,7 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
 
-          make O=out ARCH=arm64 a32_00_defconfig
+          make O=out ARCH=arm64 O_TEU_DEFCONFIG
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
             CC=clang \
