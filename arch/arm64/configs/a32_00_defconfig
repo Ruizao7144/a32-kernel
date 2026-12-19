@@ -742,3 +742,10 @@ CONFIG_NLS=y
 
 # CONFIG_NETFILTER_XT_MARK is not set
 
+# CONFIG_MTK_AEE_FEATURE is not set
+# CONFIG_MTK_AEE_AED is not set
+# CONFIG_MTK_AEE_IPANIC is not set
+# CONFIG_MTK_AEE_MRDUMP is not set
+# CONFIG_MTK_ENG_BUILD is not set
+# CONFIG_MTK_PERF_TRACKER is not set
+
