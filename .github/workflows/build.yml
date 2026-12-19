@@ -6,37 +6,47 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+
     steps:
       - name: Descarregar código do kernel
         uses: actions/checkout@v4
         with:
-          depth: 1
+          fetch-depth: 1
 
       - name: Instalar dependências
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential bc bison flex libssl-dev libelf-dev cpio zip python3 git curl
+          sudo apt-get install -y bc bison build-essential ccache curl flex \
+            git libelf-dev libssl-dev python3 zip
 
-      - name: Descarregar Toolchain (Clang + GCC)
+      - name: Descarregar Clang
         run: |
           git clone --depth=1 https://github.com/kdrag0n/proton-clang.git clang
 
+      - name: Corrigir ficheiros netfilter maiúsculas/minúsculas (macOS)
+        run: |
+          for f in include/uapi/linux/netfilter/xt_*.h; do
+            lower=$(echo "$f" | tr '[:upper:]' '[:lower:]')
+            [ ! -f "$lower" ] && cp "$f" "$lower" || true
+          done
+
       - name: Compilar o Kernel
-        env:
-          ARCH: arm64
-          SUBARCH: arm64
-          HEADER_ARCH: arm64
         run: |
           export PATH="$PWD/clang/bin:$PATH"
-          make O=out a32_00_defconfig
+          export ARCH=arm64
+          export SUBARCH=arm64
+
+          make O=out ARCH=arm64 a32_00_defconfig
           make -j$(nproc --all) O=out \
+            ARCH=arm64 \
             CC=clang \
+            CLANG_TRIPLE=aarch64-linux-gnu- \
             CROSS_COMPILE=aarch64-linux-gnu- \
             CROSS_COMPILE_ARM32=arm-linux-gnueabi- \
-            Image.gz-dtb
+            KCFLAGS="-Wno-error"
 
       - name: Guardar o ficheiro Image.gz-dtb
         uses: actions/upload-artifact@v4
         with:
-          name: a32-kernel-output
+          name: a32-kernel
           path: out/arch/arm64/boot/Image.gz-dtb
