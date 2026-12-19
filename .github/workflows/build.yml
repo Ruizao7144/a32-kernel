@@ -43,7 +43,7 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
 
-          make O=out ARCH=arm64 O_TEU_DEFCONFIG
+          make O=out ARCH=arm64 a32_00_defconfig
           make -j$(nproc --all) O=out \
             ARCH=arm64 \
             CC=clang \
