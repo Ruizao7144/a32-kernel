@@ -37,6 +37,12 @@
 /******************************************************************************/
 /* Ring buffer part, this type log is block read, used for temp debug purpose */
 /******************************************************************************/
+
+__weak int mrdump_mini_add_misc_pa(unsigned long va, unsigned long pa, unsigned long size, unsigned long start, char *name) { return 0; }
+
+
+
+
 #define CCCI_LOG_BUF_SIZE 4096	/* must be power of 2 */
 #define CCCI_LOG_MAX_WRITE 4096
 
